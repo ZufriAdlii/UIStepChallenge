@@ -32,9 +32,9 @@ window.FIREBASE_CONFIG = {
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-/* MOD DEMO: server tiruan dalam browser (tanpa Firebase), untuk cuba app sahaja */
-(function(){var c=window.FIREBASE_CONFIG||{},on=false;try{on=localStorage.getItem('utarainfra-demo')==='1'}catch(e){}
-if(c.apiKey||!on)return;window.__DEMO=true;
+/* MOD TEMPATAN: bila config Firebase kosong, data disimpan dalam peranti ini sahaja */
+(function(){var c=window.FIREBASE_CONFIG||{};
+if(c.apiKey)return;window.__DEMO=true;
 // Fake Firebase compat (app/auth/firestore) for local testing.
 // Shared store in localStorage => several pages in one browser context act like several devices.
 (function(){
@@ -90,7 +90,14 @@ if(c.apiKey||!on)return;window.__DEMO=true;
       const last=path[path.length-1];if(val===DEL)delete t[last];else t[last]=clone(val)}
     return o;
   }
+  const idbP=new Promise((ok,no)=>{try{const r=indexedDB.open('utarainfra-local-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});idbP.catch(()=>{});
+  const itx=(mode,fn)=>idbP.then(d=>new Promise((ok,no)=>{const t=d.transaction('img',mode),q=fn(t.objectStore('img'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+  function imgOps(id){return{
+    async get(){const v=await itx('readonly',s=>s.get(id));return{exists:v!==undefined,id,data:()=>v}},
+    async set(obj){const S=load();if(!rules('create','images',id,obj,{},S))throw err('permission-denied');await itx('readwrite',s=>s.put(clone(obj),id))},
+    async delete(){const S=load();const old=await itx('readonly',s=>s.get(id));if(old&&!rules('delete','images',id,{},old,S))throw err('permission-denied');await itx('readwrite',s=>s.delete(id))}}}
   function makeOps(col,id){
+    if(col==='images')return imgOps(id);
     return {
       async get(){await delay();const S=load();const d=(S[col]||{})[id];
         if(!rules('read',col,id,null,d||{},S))throw err('permission-denied');
@@ -187,7 +194,6 @@ input,select{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px so
 .wnav span{font-weight:700;font-size:17px;padding:0 8px;white-space:nowrap;text-align:center;min-width:160px}
 @media(max-width:700px){.hright{justify-items:start;width:100%}.top .swoosh{opacity:.35}}
 </style>
-<div class="demob" id="demob" hidden><span><b>MOD DEMO</b> · data disimpan dalam browser ini sahaja, bukan online. Buka tab baru untuk cuba sebagai staf lain.</span><span class="demoact"><button type="button" id="demoReset">Padam data demo</button><button type="button" id="demoOff">Keluar mod demo</button></span></div>
 <header class="band top">
 <svg class="swoosh" viewBox="0 0 520 300" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M40 300 C120 120 300 40 520 30" stroke="#f6c21a" stroke-width="14"/><path d="M90 300 C170 150 330 80 520 74" stroke="rgba(255,255,255,.22)" stroke-width="10"/><path d="M140 300 C220 180 360 120 520 118" stroke="rgba(255,255,255,.14)" stroke-width="8"/><path d="M190 300 C270 210 390 162 520 162" stroke="rgba(246,194,26,.35)" stroke-width="6"/></g></svg>
 <div class="wrap">
@@ -283,7 +289,6 @@ body.nocfg .login,body.nocfg .app{display:none!important}body.nocfg #setup{displ
 <section class="band setupband" id="setup" hidden><div class="lbox" style="max-width:640px">
   <h2>Sambungkan Firebase dahulu</h2>
   <p class="mute">App ini menyimpan data secara online dalam Firebase supaya semua staf nampak rekod yang sama dari telefon masing-masing. Config Firebase belum diisi dalam fail ini.</p>
-  <div class="demobox"><b>Nak cuba dulu tanpa Firebase?</b><p class="small" style="margin:4px 0 10px">Mod demo jalankan app penuh dalam browser ini sahaja. Buka tab kedua untuk berlakon sebagai telefon staf lain.</p><button class="btn" id="demoOn" type="button">Cuba mod demo</button></div>
   <p class="small mute" style="margin:16px 0 6px"><b>Untuk guna sebenar (online):</b></p>
   <ol class="small" style="line-height:1.7;padding-left:20px">
     <li>Buka <b>console.firebase.google.com</b> dan cipta projek (percuma, pelan Spark).</li>
@@ -460,7 +465,9 @@ body.nocfg .login,body.nocfg .app{display:none!important}body.nocfg #setup{displ
   <div class="stage" id="stage"></div>
   <div class="near" id="near"></div>
   <div class="awards" id="awards"></div>
-  <div class="sharebar" id="sharebar"><div class="seg" role="group" aria-label="Gaya kad"><button type="button" id="cardL" aria-pressed="true">Cerah</button><button type="button" id="cardD" aria-pressed="false">Gelap</button></div><button class="btn" id="cardBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Muat turun kad Juara Minggu Ini</button><span class="small mute" id="cmsg">Gambar PNG sedia untuk dikongsi dalam group WhatsApp.</span></div>
+  <div class="strip" id="sharebar"><span class="tro">🏆</span><div class="stx"><b>Kad Juara Minggu Ini</b><span id="cmsg">Sedia untuk group WhatsApp · 1080×1350</span></div>
+  <div class="stg" role="group" aria-label="Gaya kad"><button type="button" id="cardL" aria-pressed="false"><svg viewBox="0 0 24 24" class="bi2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Cerah</button><button type="button" id="cardD" aria-pressed="true"><svg viewBox="0 0 24 24" class="bi2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Gelap</button></div>
+  <button type="button" class="gbtn" id="cardBtn"><svg viewBox="0 0 24 24" class="bi2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Muat turun</button></div>
   <div class="board" id="board"></div>
   <div class="waiting" id="waiting"></div>
 </div></section>
@@ -506,7 +513,17 @@ td.c,th.c{text-align:center;white-space:nowrap}
 </style>
 <style>
 .bi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:8px}
-.sharebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:-6px 0 22px}
+.strip{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:18px;margin:4px 0 22px;background:linear-gradient(120deg,#141b33,#1f2a4a);color:#f3f1ea;box-shadow:0 12px 30px rgba(20,27,51,.2)}
+.strip::after{content:'';position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(201,162,39,.35),transparent);pointer-events:none}
+.tro{width:50px;height:50px;border-radius:14px;background:linear-gradient(145deg,#f3dc8a,#c9a227);display:grid;place-items:center;flex:none;font-size:25px}
+.stx{min-width:0}.stx b{display:block;font-size:17px}.stx span{font-size:13px;color:rgba(243,241,234,.7)}.stx span.err{color:#ffb4a8}
+.stg{margin-left:auto;display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:4px;gap:4px;position:relative;z-index:1}
+.stg button{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:none;font:inherit;font-size:13.5px;font-weight:700;color:rgba(243,241,234,.7);cursor:pointer}
+.stg button[aria-pressed=true]{background:#f3f1ea;color:#141b33}
+.bi2{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gbtn{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:linear-gradient(145deg,#f3dc8a,#c9a227);color:#141b33;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.gbtn:disabled{opacity:.6;cursor:default}
+@media(max-width:600px){.strip{flex-wrap:wrap;gap:12px;padding:14px}.stx{flex:1 1 0}.stg{margin-left:0;flex:1 1 100%}.stg button{flex:1;justify-content:center}.gbtn{width:100%}}
 .jsec h3{font-size:18px;margin:0 0 4px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative}
@@ -582,7 +599,7 @@ body.rep #report{display:block;position:fixed;inset:0;z-index:20;overflow:auto;b
   <div class="jsec" style="margin-top:22px"><h3>Laporan bulanan HR</h3><p class="small mute" style="margin:0 0 10px">Ringkasan sebulan untuk dicetak atau disimpan sebagai PDF (pilih "Save as PDF" dalam tetingkap cetak).</p>
   <div class="addrow" style="margin:0"><select id="rMonth" aria-label="Bulan laporan"></select><button class="btn" id="rBtn">Buka laporan</button></div></div>
   <form class="addrow" id="apwF" style="margin-top:18px"><div><label for="apw" class="small"><b>Tukar kata laluan admin</b></label><br><input id="apw" type="password" autocomplete="new-password" placeholder="Kata laluan baru"></div><button class="btn ghost">Tukar</button></form>
-  <div class="note">Data disimpan online dalam Firebase dan dikongsi oleh semua peranti. Muat turun backup sebulan sekali sebagai simpanan tambahan.</div>
+  <div class="note" id="modeNote">Data disimpan online dalam Firebase dan dikongsi oleh semua peranti. Muat turun backup sebulan sekali sebagai simpanan tambahan.</div>
 </div></section>
 
 <div id="report"></div>
@@ -613,7 +630,7 @@ const FP=(...a)=>new firebase.firestore.FieldPath(...a);
 const sdoc=id=>fdb.collection('staff').doc(id);
 const secDoc=id=>fdb.collection('secrets').doc(id);
 const sesDoc=()=>fdb.collection('sessions').doc(myUid);
-function errMsg(e){if(e&&e.code==='permission-denied')return 'Tiada kebenaran. Sesi anda mungkin tamat (contohnya PIN direset). Sila log keluar dan log masuk semula.';if(e&&e.code==='unavailable')return 'Tiada sambungan internet. Cuba lagi.';return 'Gagal: '+((e&&e.message)||e)}
+function errMsg(e){if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||'')))return 'Storan peranti penuh. Muat turun backup, kemudian buang gambar bukti lama.';if(e&&e.code==='permission-denied')return 'Tiada kebenaran. Sesi anda mungkin tamat (contohnya PIN direset). Sila log keluar dan log masuk semula.';if(e&&e.code==='unavailable')return 'Tiada sambungan internet. Cuba lagi.';return 'Gagal: '+((e&&e.message)||e)}
 async function wr(pr,msgId,okMsg){try{await pr;if(okMsg)setMsg(msgId,okMsg);return true}catch(e){setMsg(msgId,errMsg(e),1);return false}}
 const nm=id=>(people[id]&&people[id].name)||'Staf';
 const col=id=>COLS[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
@@ -846,105 +863,89 @@ function wrapLines(ctx,text,maxW,maxL){const w=text.split(/\s+/);const out=[];le
 async function makeCard(){
   const r=rows(wk),sent=r.filter(x=>x.e),top=sent.slice(0,3);
   if(!top.length)return setMsg('#cmsg','Belum ada yang hantar untuk minggu ini.',1);
-  setMsg('#cmsg','Menyediakan kad…');
-  try{await document.fonts.load('300 40px "Noto Sans"');await document.fonts.load('800 40px "Noto Sans"');await document.fonts.load('200 40px "Noto Sans"');await document.fonts.ready}catch(e){}
-  const dark=cardTheme==='dark';
-  const C=dark?{bg:'#0f1830',ink:'#f3f1ea',mute:'rgba(243,241,234,.62)',line:'rgba(255,255,255,.12)',b0:'#1f2a4a',b1:'#141d36',tf:'#33416b',accent:'#f3dc8a',card:'rgba(255,255,255,.05)',good:'#9fd8b4'}
-                :{bg:'#fbf8f1',ink:'#141b33',mute:'#6b7570',line:'#e7e0cf',b0:'#24305a',b1:'#141b33',tf:'#3a4a80',accent:'#17673b',card:'#ffffff',good:'#17673b'};
-  const GOLD='#c9a227';
-  const MET=[['#f3dc8a','#c9a227','#8f6f12'],['#eef1f3','#aeb8bf','#7d8990'],['#f0c39b','#b9783f','#7f4b22']];
+  setMsg('#cmsg','Menyediakan kad…');$('#cardBtn').disabled=true;
+  try{await Promise.all(['300','600','700','800'].map(w=>document.fonts.load(w+' 40px "Noto Sans"')));await document.fonts.ready}catch(e){}
+  const dark=true,split=cardTheme==='light';
+  const C=dark?{bg0:'#2a3a70',bg1:'#111a33',bg2:'#0a1124',ink:'#f3f1ea',mute:'rgba(243,241,234,.6)',chip:'rgba(255,255,255,.06)',chipL:'rgba(255,255,255,.1)',gt:['#fff3c4','#f3dc8a','#c9a227'],gtxt:'#f3dc8a',ring:'#111a33',beam:.13,pc:['#f6e199','#f2f5f7','#f3c9a2'],line:'rgba(255,255,255,.1)'}
+              :{bg0:'#fffaf0',bg1:'#f6f1e4',bg2:'#e9dfc5',ink:'#111a33',mute:'#6b7570',chip:'rgba(17,26,51,.04)',chipL:'rgba(17,26,51,.1)',gt:['#d9b648','#b8901f','#8f6f12'],gtxt:'#8f6f12',ring:'#f6f1e4',beam:.10,pc:['#b8901f','#5d6970','#9a5a2a'],line:'rgba(17,26,51,.1)'};
+  const WHT={ink:'#111a33',mute:'#6b7280',chip:'#f5f6f9',chipL:'rgba(17,26,51,.09)',gtxt:'#111a33',line:'rgba(17,26,51,.1)'};
+  const CB=split?WHT:C;
+  const GOLD='#c9a227',MET=[['#f6e199','#d4ae3a','#8f6f12'],['#f2f5f7','#b4bec5','#77838b'],['#f3c9a2','#c08049','#7f4b22']];
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const F=(w,s)=>`${w} ${s}px "Noto Sans",Arial,sans-serif`;
   const LS=v=>{try{x.letterSpacing=v+'px'}catch(e){}};
   const txt=(t,X,Y,font,fill,align='left',ls=0)=>{x.font=font;x.fillStyle=fill;x.textAlign=align;LS(ls);x.fillText(t,X,Y);LS(0)};
   const fit=(t,font,maxW)=>{x.font=font;if(x.measureText(t).width<=maxW)return t;while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'};
+  const rr=(X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)};
   const loadImg=async src=>{if(!src)return null;const im=new Image();im.src=src;try{await im.decode();return im}catch(e){return null}};
   const abbr=n=>n.replace(/^(Muhammad|Muhamad|Mohammad|Mohamad|Mohd|Nur|Siti|Wan)\s+/i,m=>m[0].toUpperCase()+'. ');
   const pics={};for(const t of sent.slice(0,7)){const v=photoOf(t.id)&&await imgGet(photoOf(t.id));pics[t.id]=await loadImg(v)}
   const icon=await loadImg((document.querySelector('link[rel=apple-touch-icon]')||{}).href);
-  const avatar=(id,cx,cy,R,ring)=>{
-    if(ring){const g=x.createConicGradient?x.createConicGradient(3.6,cx,cy):null;if(g){g.addColorStop(0,ring[0]);g.addColorStop(.25,ring[1]);g.addColorStop(.5,ring[0]);g.addColorStop(.75,ring[1]);g.addColorStop(1,ring[0]);x.fillStyle=g}else x.fillStyle=ring[1];
-      x.beginPath();x.arc(cx,cy,R+10,0,7);x.fill();x.fillStyle=C.bg;x.beginPath();x.arc(cx,cy,R+5,0,7);x.fill()}
-    x.save();x.shadowColor=dark?'rgba(0,0,0,.45)':'rgba(0,0,0,.18)';x.shadowBlur=ring?28:0;x.shadowOffsetY=ring?12:0;
-    x.fillStyle=col_(id);x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.restore();
-    const im=pics[id];if(im){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(im,cx-R,cy-R,R*2,R*2);x.restore()}
-    else txt(ini(id),cx,cy+R*.34,F(800,R*.72),'#fff','center');
-  };
+  const face=(id,cx,cy,R)=>{x.fillStyle=col_(id);x.beginPath();x.arc(cx,cy,R,0,7);x.fill();const im=pics[id];
+    if(im){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(im,cx-R,cy-R,R*2,R*2);x.restore()}else txt(ini(id),cx,cy+R*.34,F(800,R*.72),'#fff','center')};
+  const ringAv=(id,cx,cy,R,m)=>{x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=24;x.shadowOffsetY=10;
+    const g=x.createConicGradient?x.createConicGradient(3.5,cx,cy):null;if(g){[m[0],m[1],m[0],m[1],m[0]].forEach((cc,i)=>g.addColorStop(i/4,cc));x.fillStyle=g}else x.fillStyle=m[1];
+    x.beginPath();x.arc(cx,cy,R+10,0,7);x.fill();x.restore();x.fillStyle=C.ring;x.beginPath();x.arc(cx,cy,R+4,0,7);x.fill();face(id,cx,cy,R)};
   // background
-  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
-  let g=x.createRadialGradient(540,470,0,540,470,480);g.addColorStop(0,dark?'rgba(201,162,39,.22)':'rgba(201,162,39,.17)');g.addColorStop(1,'rgba(201,162,39,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.save();x.strokeStyle=dark?'rgba(255,255,255,.025)':'rgba(20,27,51,.025)';x.lineWidth=1;for(let i=-H;i<W;i+=23){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke()}x.restore();
+  let g=x.createRadialGradient(540,540,0,540,540,760);g.addColorStop(0,C.bg0);g.addColorStop(.6,C.bg1);g.addColorStop(1,C.bg2);x.fillStyle=g;x.fillRect(0,0,W,H);if(split){const wg=x.createLinearGradient(0,930,0,H);wg.addColorStop(0,'#ffffff');wg.addColorStop(1,'#f1f3f7');x.fillStyle=wg;x.fillRect(0,930,W,H-930)}
+  // spotlight beams
+  x.save();[[-0.22,.9],[0,1.3],[0.22,.9]].forEach(([a,k])=>{x.save();x.translate(540,-80);x.rotate(a);x.beginPath();x.rect(-600,0,1200,split?1000:2000);x.clip();const bg=x.createLinearGradient(0,0,0,950);bg.addColorStop(0,`rgba(243,220,138,${C.beam*k})`);bg.addColorStop(1,'rgba(243,220,138,0)');x.fillStyle=bg;x.beginPath();x.moveTo(-10,0);x.lineTo(10,0);x.lineTo(70,950);x.lineTo(-70,950);x.closePath();x.fill();x.restore()});x.restore();
   // frame
-  x.save();x.strokeStyle=GOLD;x.globalAlpha=.55;x.lineWidth=1.5;x.strokeRect(26,26,W-52,H-52);x.globalAlpha=.4;x.lineWidth=1;x.strokeRect(35,35,W-70,H-70);x.restore();
+  x.save();x.strokeStyle='rgba(201,162,39,.5)';x.lineWidth=1.2;rr(24,24,W-48,H-48,8);x.stroke();x.restore();
   // top bar
-  if(icon){x.save();x.beginPath();x.roundRect?x.roundRect(72,68,44,44,10):x.rect(72,68,44,44);x.clip();x.drawImage(icon,72,68,44,44);x.restore()}
-  txt('UTARA INFRA',icon?130:72,98,F(800,21),C.ink,'left',2);
-  txt('STEP CHALLENGE 2026/2027',W-72,98,F(600,18),C.mute,'right',1.5);
-  // laurel
-  x.save();x.translate(540,168);x.strokeStyle=GOLD;x.fillStyle=GOLD;x.lineWidth=2.6;x.lineCap='round';
-  for(const sd of [-1,1]){x.beginPath();x.moveTo(0,0);x.bezierCurveTo(sd*38,-2,sd*60,-22,sd*66,-50);x.stroke();
-    [[18,-3,.2],[33,-8,.5],[46,-17,.8],[56,-28,1.1],[63,-41,1.35]].forEach(([lx,ly,a])=>{x.save();x.translate(sd*lx,ly);x.rotate(sd*-a);x.beginPath();x.ellipse(0,-6,4.2,9,0,0,7);x.fill();x.restore()})}
-  x.restore();
-  txt('PODIUM MINGGUAN',540,204,F(800,17),GOLD,'center',6);
-  // title
-  x.font=F(300,70);const w1=x.measureText('Juara ').width;x.font=F(800,70);const w2=x.measureText('Minggu Ini').width;const tx=540-(w1+w2)/2;
-  txt('Juara ',tx,276,F(300,70),C.ink);txt('Minggu Ini',tx+w1,276,F(800,70),C.accent==='#17673b'?'#17673b':C.accent);
-  const wkT=wLabel(wk).toUpperCase();x.font=F(600,20);LS(1.5);const ww=x.measureText(wkT).width;LS(0);
-  txt(wkT,540,318,F(600,20),C.mute,'center',1.5);x.fillStyle=GOLD;x.fillRect(540-ww/2-50,311,34,1.5);x.fillRect(540+ww/2+16,311,34,1.5);
-  // podium geometry
-  const L=96,R2=984,tw=R2-L,u=tw/3.14,colW=[u,u*1.14,u],colX=[L,L+u,L+u*2.14];
-  const order=[1,0,2],HB=[220,165,122],base=898,LBL=['JUARA','NAIB JUARA','KETIGA'];
-  // shadow + base
-  g=x.createRadialGradient(540,base+30,0,540,base+30,420);g.addColorStop(0,dark?'rgba(0,0,0,.5)':'rgba(0,0,0,.16)');g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.scale(1,.08);x.fillStyle=g;x.fillRect(0,(base+20)/.08-420,W,840);x.restore();
-  order.forEach((i,k)=>{const t=top[i];const X=colX[k],CW=colW[k],hb=HB[i],Y=base-hb,m=MET[i];
-    // block
-    let bg2=x.createLinearGradient(0,Y,0,base);bg2.addColorStop(0,C.b0);bg2.addColorStop(1,C.b1);x.fillStyle=bg2;x.fillRect(X,Y,CW+(k<2?1:0),hb);
-    x.fillStyle='rgba(255,255,255,.035)';x.fillRect(X,Y,14,hb);x.fillStyle='rgba(0,0,0,.14)';x.fillRect(X+CW-14,Y,14,hb);
-    bg2=x.createLinearGradient(0,Y-16,0,Y);bg2.addColorStop(0,C.tf);bg2.addColorStop(1,C.b0);x.fillStyle=bg2;
-    x.beginPath();x.moveTo(X+CW*.06,Y-16);x.lineTo(X+CW*.94,Y-16);x.lineTo(X+CW,Y);x.lineTo(X,Y);x.closePath();x.fill();
-    const cg=x.createLinearGradient(X,0,X+CW,0);cg.addColorStop(0,m[2]);cg.addColorStop(.35,m[0]);cg.addColorStop(.6,m[1]);cg.addColorStop(.8,m[0]);cg.addColorStop(1,m[2]);x.fillStyle=cg;x.fillRect(X,Y,CW,9);
-    const cx=X+CW/2,numY=Math.min(Y+hb/2+34,base-40);txt(String(i+1),cx,numY,F(200,i===2?84:96),'#fff','center');txt(LBL[i],cx,numY+26,F(800,13),'rgba(255,255,255,.7)','center',3.4);
+  if(icon){x.save();rr(64,60,44,44,10);x.clip();x.drawImage(icon,64,60,44,44);x.restore()}
+  txt('UTARA INFRA',icon?122:64,90,F(800,21),C.ink,'left',2.4);
+  txt('STEP CHALLENGE 2026/2027',W-64,90,F(600,17),C.mute,'right',2);
+  // heading
+  txt('PODIUM MINGGUAN',540,172,F(800,17),GOLD,'center',6.5);
+  x.font=F(300,78);const w1=x.measureText('Juara ').width;x.font=F(800,78);const w2=x.measureText('Minggu Ini').width;const tx=540-(w1+w2)/2;
+  txt('Juara ',tx,250,F(300,78),C.ink);
+  const tg=x.createLinearGradient(0,190,0,255);tg.addColorStop(0,C.gt[0]);tg.addColorStop(.45,C.gt[1]);tg.addColorStop(1,C.gt[2]);txt('Minggu Ini',tx+w1,250,F(800,78),tg);
+  const wkT=wLabel(wk).toUpperCase();x.font=F(600,18);LS(1.8);const ww=x.measureText(wkT).width+40;LS(0);
+  x.strokeStyle='rgba(201,162,39,.55)';x.lineWidth=1.2;rr(540-ww/2,272,ww,38,19);x.stroke();txt(wkT,540,297,F(600,18),C.gtxt,'center',1.8);
+  // podium
+  const L=88,R2=992,gap=10,unit=(R2-L-2*gap)/3.15,colW=[unit,unit*1.15,unit],colX=[L,L+unit+gap,L+unit*2.15+gap*2];
+  const HB=[215,165,125],LBL=['JUARA','NAIB JUARA','KETIGA'],NUM=[80,92,66],floor=930;
+  [1,0,2].forEach((i,k)=>{const t=top[i],m=MET[i],X=colX[k],CW=colW[k],hb=HB[i],Y=floor-hb,cx=X+CW/2;
+    let bg2=x.createLinearGradient(0,Y,0,floor);bg2.addColorStop(0,m[0]);bg2.addColorStop(.45,m[1]);bg2.addColorStop(1,m[2]);
+    x.save();x.shadowColor='rgba(243,220,138,.12)';x.shadowBlur=40;x.fillStyle=bg2;rr(X,Y,CW,hb,[10,10,0,0]);x.fill();x.restore();
+    let sh=x.createLinearGradient(0,Y,0,floor);sh.addColorStop(.6,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.22)');x.fillStyle=sh;rr(X,Y,CW,hb,[10,10,0,0]);x.fill();
+    x.fillStyle='rgba(255,255,255,.45)';rr(X,Y,CW,14,[10,10,0,0]);x.fill();
+    const st=x.createLinearGradient(X+CW*.12,0,X+CW*.24,0);st.addColorStop(0,'rgba(255,255,255,0)');st.addColorStop(.5,'rgba(255,255,255,.35)');st.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=st;x.fillRect(X+CW*.12,Y+14,CW*.12,hb-14);
+    const ny=Y+(i===2?20:26)+NUM[i]*.78;x.globalAlpha=.85;txt(String(i+1),cx,ny,F(800,NUM[i]),'#1a1408','center');x.globalAlpha=.7;txt(LBL[i],cx,ny+24,F(800,13),'#1a1408','center',3.2);x.globalAlpha=1;
     if(!t)return;
-    // who
-    let y=Y-26;
-    txt(fmt(t.s)+' / '+fmt(t.t)+' langkah',cx,y,F(400,16),C.mute,'center');y-=24;
-    const ps=i===0?68:56;x.font=F(800,ps);LS(-1.5);const pw=x.measureText(String(t.pc)).width;LS(0);x.font=F(700,ps*.4);const sw=x.measureText('%').width;
-    const px=cx-(pw+sw+2)/2;txt(String(t.pc),px,y,F(800,ps),i===0?C.accent:C.ink,'left',-1.5);txt('%',px+pw+2,y,F(700,ps*.4),i===0?C.accent:C.ink);y-=ps+4;
-    txt(fit(abbr(shortNm(t.id)),F(700,24),CW-10),cx,y,F(700,24),C.ink,'center');y-=40;
-    const AR=(i===0?146:114)/2;const acy=y-AR;avatar(t.id,cx,acy,AR,m);
-    // medal badge
-    const bx=cx+AR*.72,by=acy+AR*.72;const mg=x.createLinearGradient(bx-22,by-22,bx+22,by+22);mg.addColorStop(0,m[0]);mg.addColorStop(.55,m[1]);mg.addColorStop(1,m[2]);
-    x.fillStyle=C.bg;x.beginPath();x.arc(bx,by,25,0,7);x.fill();x.fillStyle=mg;x.beginPath();x.arc(bx,by,22,0,7);x.fill();txt(String(i+1),bx,by+7,F(900,20),'#141b33','center');
+    let y=Y-24;txt(fmt(t.s)+' / '+fmt(t.t),cx,y,F(400,16),C.mute,'center');
+    const ps=i===0?74:58;y-=26;
+    x.font=F(800,ps);LS(-2);const pw=x.measureText(String(t.pc)).width;LS(0);x.font=F(700,ps*.36);const sw=x.measureText('%').width;const px=cx-(pw+sw+3)/2;
+    txt(String(t.pc),px,y,F(800,ps),C.pc[i],'left',-2);txt('%',px+pw+3,y,F(700,ps*.36),C.pc[i]);
+    y-=ps*.95;txt(fit(abbr(shortNm(t.id)),F(700,24),CW-8),cx,y,F(700,24),C.ink,'center');
+    const R=(i===0?150:116)/2;const cy=y-30-R-10;ringAv(t.id,cx,cy,R,m);
+    if(i===0){const cw=76,chh=48,cx0=cx-cw/2,cy0=cy-R-10-chh-8;const cg=x.createLinearGradient(0,cy0,0,cy0+chh);cg.addColorStop(0,'#f6e199');cg.addColorStop(1,'#b8901f');
+      x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=10;x.shadowOffsetY=5;x.fillStyle=cg;x.beginPath();
+      [[4,36],[10,8],[24,22],[32,2],[40,22],[54,8],[60,36]].forEach(([px2,py],j)=>{const X2=cx0+px2*cw/64,Y2=cy0+py*chh/40;j?x.lineTo(X2,Y2):x.moveTo(X2,Y2)});x.closePath();x.fill();x.restore()}
   });
-  g=x.createLinearGradient(70,0,W-70,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.08,C.b1);g.addColorStop(.92,C.b1);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(70,base,W-140,12);
-  // lower: next ranks
-  const LX=72,LW=560,KX=LX+LW+36,KW=W-72-KX;
-  txt('KEDUDUKAN SETERUSNYA',LX,986,F(800,14),GOLD,'left',2.8);
-  const nxt=sent.slice(3,7);
-  if(!nxt.length)txt('Belum ada kedudukan lain minggu ini.',LX,1040,F(400,18),C.mute);
-  nxt.forEach((t,j)=>{const y=1004+j*56;x.fillStyle=C.line;x.fillRect(LX,y,LW,1);const my=y+28;
-    txt(String(j+4).padStart(2,'0'),LX,my+6,F(700,18),C.mute);avatar(t.id,LX+66,my,19,null);
-    txt(fit(nm(t.id),F(600,18),LW-260),LX+96,my+6,F(600,18),C.ink);
-    const bx=LX+LW-160;x.fillStyle=C.line;x.fillRect(bx,my-2,90,5);x.fillStyle=GOLD;x.fillRect(bx,my-2,90*Math.min(t.pc,120)/120,5);
-    txt(t.pc+'%',LX+LW,my+6,F(700,18),C.ink,'right')});
-  // KPIs
-  txt('RINGKASAN MINGGU',KX,986,F(800,14),GOLD,'left',2.8);
+  const fl=x.createLinearGradient(0,0,W,0);fl.addColorStop(0,'rgba(201,162,39,0)');fl.addColorStop(.2,GOLD);fl.addColorStop(.5,'#f3dc8a');fl.addColorStop(.8,GOLD);fl.addColorStop(1,'rgba(201,162,39,0)');x.fillStyle=fl;x.fillRect(0,floor,W,6);
+  // next ranks chips
+  const nxt=sent.slice(3,7),cwid=(W-128-30)/4;
+  nxt.forEach((t,j)=>{const X=64+j*(cwid+10),Y=962;x.fillStyle=CB.chip;rr(X,Y,cwid,54,12);x.fill();x.strokeStyle=CB.chipL;x.lineWidth=1;x.stroke();
+    txt(String(j+4),X+14,Y+34,F(800,16),GOLD);face(t.id,X+46,Y+27,17);
+    txt(t.pc+'%',X+cwid-12,Y+34,F(700,16),CB.ink,'right');x.font=F(700,16);const pw2=x.measureText(t.pc+'%').width;
+    txt(fit(abbr(shortNm(t.id)),F(600,16),cwid-88-pw2),X+70,Y+34,F(600,16),CB.ink)});
+  if(!nxt.length)txt('Tahniah kepada semua yang menghantar minggu ini!',540,996,F(600,18),CB.mute,'center');
+  // stats strip
   const hit=sent.filter(q=>q.s>=q.t).length,tot=sent.reduce((a,q)=>a+q.s,0);
   const imp=sent.map(q=>({q,pv:prevPc(q.id)})).filter(o=>o.pv!==null).map(o=>({q:o.q,d:o.q.pc-o.pv})).sort((a,b)=>b.d-a.d)[0];
-  const K=[['Penyertaan',sent.length+'/'+r.length,null],['Capai sasaran',String(hit),null],['Jumlah langkah',fmt(tot),null],['Paling meningkat',imp&&imp.d>0?abbr(shortNm(imp.q.id)):'–',imp&&imp.d>0?'▲'+imp.d+'%':'']];
-  const tw2=(KW-10)/2;
-  K.forEach(([l,v,v2],j)=>{const X=KX+(j%2)*(tw2+10),Y=1004+Math.floor(j/2)*104,th=94;
-    x.fillStyle=C.card;x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(X,Y,tw2,th,10):x.rect(X,Y,tw2,th);x.fill();x.stroke();
-    x.fillStyle=GOLD;x.fillRect(X+1,Y,tw2-2,3);
-    txt(l,X+14,Y+28,F(400,13),C.mute);
-    if(v2){txt(fit(v,F(800,19),tw2-24),X+14,Y+56,F(800,19),C.good);txt(v2,X+14,Y+80,F(800,17),C.good)}
-    else txt(fit(v,F(800,26),tw2-24),X+14,Y+66,F(800,26),C.ink)});
+  const ST=[[sent.length+'/'+r.length,'sudah hantar',34],[String(hit),'capai sasaran',34],[fmt(tot),'jumlah langkah',34],[imp&&imp.d>0?abbr(shortNm(imp.q.id))+' ▲'+imp.d+'%':'–','paling meningkat',24]];
+  const ws=[1,1,1.2,1.5],sumw=ws.reduce((a,b)=>a+b),SW=W-128;let sx=64;
+  x.fillStyle='rgba(201,162,39,.4)';x.fillRect(64,1070,SW,1);x.fillRect(64,1176,SW,1);
+  ST.forEach(([v,l,fs],j)=>{const w=SW*ws[j]/sumw,cx=sx+w/2;if(j){x.fillStyle=CB.line;x.fillRect(sx,1086,1,74)}
+    txt(fit(v,F(800,fs),w-16),cx,fs===34?1124:1120,F(800,fs),CB.gtxt,'center');txt(l,cx,1152,F(400,15),CB.mute,'center',.6);sx+=w});
   // footer
-  txt('Ranking ikut % sasaran individu',72,1294,F(400,15),C.mute,'left',.8);
-  txt('Utara Infra Sdn. Bhd. · Finance & HR',W-72,1294,F(400,15),C.mute,'right',.8);
-  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Juara minggu '+wk+(dark?' (gelap)':'')+'.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);setMsg('#cmsg','Kad dimuat turun. Kongsi dalam group WhatsApp!')},'image/png');
+  txt('RANKING IKUT % SASARAN INDIVIDU',64,1290,F(400,15),CB.mute,'left',1);
+  txt('UTARA INFRA SDN. BHD.',W-64,1290,F(400,15),CB.mute,'right',1);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Juara minggu '+wk+(split?' (cerah)':'')+'.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);setMsg('#cmsg','Kad dimuat turun. Kongsi dalam group WhatsApp!');$('#cardBtn').disabled=false},'image/png');
 }
-let cardTheme='light';
+let cardTheme='dark';
 const col_=id=>col(id);
 
 /* ---------- monthly HR report ---------- */
@@ -1124,9 +1125,6 @@ $('#cardBtn').onclick=()=>makeCard();
 $('#cardL').onclick=()=>{cardTheme='light';$('#cardL').setAttribute('aria-pressed','true');$('#cardD').setAttribute('aria-pressed','false')};
 $('#cardD').onclick=()=>{cardTheme='dark';$('#cardD').setAttribute('aria-pressed','true');$('#cardL').setAttribute('aria-pressed','false')};
 $('#rBtn').onclick=()=>openReport($('#rMonth').value||wk.slice(0,7));
-$('#demoOn').onclick=()=>{try{localStorage.setItem('utarainfra-demo','1')}catch(e){}location.reload()};
-$('#demoOff').onclick=()=>{try{localStorage.removeItem('utarainfra-demo')}catch(e){}location.reload()};
-$('#demoReset').onclick=ev=>confirm2(ev.target,'Pasti padam semua?',()=>{try{localStorage.removeItem('utarainfra-demo-store')}catch(e){}location.reload()});
 $('#thm').onclick=cycleTheme;$('#thm2').onclick=cycleTheme;applyTheme(theme);
 $('#prev').onclick=()=>{wk=addW(wk,-1);dirty=false;renderAll()};
 $('#next').onclick=()=>{if(wk<CUR){wk=addW(wk,1);dirty=false;renderAll()}};
@@ -1174,7 +1172,7 @@ function onData(){
 }
 (function boot(){
   const cfg=window.FIREBASE_CONFIG||{};
-  if(window.__DEMO){$('#demob').hidden=false}
+  if(window.__DEMO){$('#modeNote').textContent='Mod tempatan: data disimpan dalam peranti ini sahaja (bukan online). Muat turun backup setiap minggu, dan guna "Pulihkan backup" untuk pindahkan data ke peranti lain. Untuk guna online, isi config Firebase di bahagian atas fail ini.'}
   else if(!cfg.apiKey||!cfg.projectId||!window.firebase){document.body.classList.add('nocfg');if(cfg.apiKey&&!window.firebase)$('#setup h2').textContent='Tidak dapat memuat Firebase. Semak sambungan internet.';return}
   firebase.initializeApp(cfg);fauth=firebase.auth();fdb=firebase.firestore();
   try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
