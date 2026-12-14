@@ -136,7 +136,7 @@ if(c.apiKey||!on)return;window.__DEMO=true;
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sporty, upbeat office challenge; clear and quick to use weekly
    IDEA: Utara Infra green running track — every person runs in their own lane to their own finish line
@@ -236,7 +236,6 @@ input,select{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px so
   .days{gap:4px}.day{padding:6px 2px}.day .dn{font-size:10.5px;line-height:1.25}.day .db{height:32px}.day .dv{font-size:11px}
   #subF{padding:16px;border-radius:14px}
   .stats{gap:8px;margin:12px 0}.stat{padding:10px 12px}.stat .num{font-size:24px}
-  .podium{gap:6px;margin:6px 0 18px}
   .lane{padding:10px 12px}
   .wgrid{grid-template-columns:minmax(0,1fr)}
   .lbox{padding:20px;border-radius:14px}
@@ -400,23 +399,68 @@ body.nocfg .login,body.nocfg .app{display:none!important}body.nocfg #setup{displ
 .empty{padding:28px;border:2px dashed var(--line);border-radius:12px;text-align:center;color:var(--mute)}
 </style>
 <style>
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;max-width:760px;margin:10px auto 26px}
-.pd{text-align:center}.pd .av{margin:0 auto 6px;width:56px;height:56px;font-size:20px;border:3px solid var(--card);box-shadow:0 0 0 3px var(--yel)}
-.pd.p1 .av{width:72px;height:72px;font-size:24px}
-.crownp{font-size:30px;line-height:1;margin-bottom:-6px;animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
-.pd .pn{font-weight:700;font-size:15px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pd .pp{font-size:26px;font-weight:800;color:var(--red);line-height:1.1}.pd .ps{font-size:13px;color:var(--mute);white-space:nowrap}
-.step{margin-top:8px;border-radius:12px 12px 0 0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:34px;background:var(--red)}
-.p1 .step{height:150px;background:linear-gradient(#f6c21a,#d9a400);color:#141b33}.p2 .step{height:110px;background:linear-gradient(#b9c4cc,#8e9aa3)}.p3 .step{height:80px;background:linear-gradient(#d6955b,#a8693a)}
-.pd.empty .av{opacity:.3;box-shadow:none}.pd.empty .step{opacity:.25}
-@media(max-width:520px){.pd .pn{font-size:13px}.pd .pp{font-size:20px}.step{font-size:26px}.p1 .step{height:110px}.p2 .step{height:80px}.p3 .step{height:58px}}
+.stage{position:relative;overflow:hidden;border-radius:24px;margin:14px 0 18px;padding:26px 18px 0;background:radial-gradient(120% 90% at 50% 0%,#2a8a55 0%,#145c35 45%,#0b3d23 100%);color:#fff;box-shadow:0 14px 40px rgba(10,60,35,.25)}
+.stage::before{content:"";position:absolute;inset:-40% -10% 30%;background:conic-gradient(from 180deg at 50% 0%,transparent 0 160deg,rgba(255,255,255,.10) 165deg,transparent 172deg,rgba(246,194,26,.16) 178deg,transparent 186deg,rgba(255,255,255,.10) 194deg,transparent 200deg 360deg);pointer-events:none}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(#0a3520,#072816)}
+.sthead{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 12px;margin-bottom:6px}
+.sthead b{font-size:13px;letter-spacing:.06em;color:var(--yel)}.sthead h3{margin:2px 0 0;font-size:22px;color:#fff}
+.sthead span{font-size:13px;color:rgba(255,255,255,.75)}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.0;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.85;transform:scale(1.4)}}
+.podium{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;max-width:720px;margin:0 auto}
+.pd{text-align:center;display:flex;flex-direction:column;align-items:center;min-width:0}
+.pd .who{display:flex;flex-direction:column;align-items:center;opacity:0;animation:fadeUp .5s ease forwards}
+.p1 .who{animation-delay:.95s}.p2 .who{animation-delay:.75s}.p3 .who{animation-delay:.55s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.avw{position:relative;margin-bottom:8px}
+.pd .av{width:62px;height:62px;font-size:21px;border:3px solid #0b3d23;box-shadow:0 0 0 3px var(--ring,#f6c21a),0 8px 18px rgba(0,0,0,.35)}
+.p1 .av{width:84px;height:84px;font-size:28px}
+.p1{--ring:#f6c21a}.p2{--ring:#d3dce2}.p3{--ring:#e0a46d}
+.mbadge{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#141b33;background:var(--ring);border:2px solid #0b3d23}
+.crownp{font-size:30px;line-height:1;margin-bottom:-2px;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}@keyframes bob{50%{transform:translateY(-4px)}}
+.pd .pn{font-weight:700;font-size:15px;line-height:1.25;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#fff}
+.pd .pp{font-size:30px;font-weight:800;color:var(--ring);line-height:1.1;margin-top:2px}
+.p1 .pp{font-size:38px}
+.pd .ps{font-size:12.5px;color:rgba(255,255,255,.75);white-space:nowrap}
+.pchips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px;min-height:22px}
+.pchip{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.pchip.up{background:rgba(120,220,150,.22);color:#b8f5c9}.pchip.dn{background:rgba(255,140,120,.18);color:#ffc8bd}
+.blk{position:relative;width:100%;margin-top:12px;border-radius:14px 14px 0 0;transform-origin:bottom;transform:scaleY(0);animation:rise .7s cubic-bezier(.2,.9,.25,1.05) forwards;box-shadow:inset 0 -18px 30px rgba(0,0,0,.18)}
+.blk::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.35)}
+.blk::after{content:"";position:absolute;top:12px;bottom:0;left:12%;width:16%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0))}
+.blk .bn{position:absolute;inset:12px 0 0;display:grid;place-content:center;font-weight:800;line-height:1}
+.blk .bn i{font-style:normal;font-size:46px;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.blk .bn small{display:block;font-size:11px;letter-spacing:.12em;margin-top:6px;opacity:.85}
+@keyframes rise{to{transform:scaleY(1)}}
+.p1 .blk{height:170px;background:linear-gradient(#ffd84a,#e0a900 60%,#c99600);color:#3b2b00;animation-delay:.45s}
+.p2 .blk{height:126px;background:linear-gradient(#e6edf1,#aab6be 60%,#8f9ca5);color:#25313a;animation-delay:.25s}
+.p3 .blk{height:94px;background:linear-gradient(#f0b47c,#c27a43 60%,#a6622f);color:#3a1d08;animation-delay:.05s}
+.pd.vacant .who{opacity:.45;animation:none}.pd.vacant .av{background:rgba(255,255,255,.15)!important;box-shadow:0 0 0 3px rgba(255,255,255,.25)}.pd.vacant .blk{filter:saturate(.3) brightness(.8)}
+.near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+@media(max-width:700px){.near{grid-template-columns:minmax(0,1fr)}}
+.nr{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.nr .rk2{font-weight:800;font-size:18px;color:var(--mute);width:24px;text-align:center}.nr .av{width:38px;height:38px;font-size:14px;flex:none}
+.nr b{display:block;font-size:14.5px;line-height:1.25}.nr span{font-size:12.5px;color:var(--mute)}.nr .gap{margin-left:auto;text-align:right;font-weight:800;color:var(--red);white-space:nowrap}
+.nr .gap small{display:block;font-weight:600;font-size:11px;color:var(--mute)}
+.nrh{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 6px;letter-spacing:.03em}
+.awards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 24px}
+.aw{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;position:relative;overflow:hidden}
+.aw::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac,#17673b)}
+.aw .ai{font-size:26px;line-height:1;flex:none}
+.aw .k{font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--mute);text-transform:uppercase}
+.aw b{display:block;font-size:15px;line-height:1.25}.aw .v{font-size:13px;color:var(--red);font-weight:700}
+.aw .av{width:40px;height:40px;font-size:14px;flex:none;margin-left:auto}
+@media(max-width:700px){.awards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.nr{padding:10px 12px;gap:10px}.nr .gap small{white-space:normal;max-width:78px;margin-left:auto}.stage{padding:20px 10px 0;border-radius:18px}.sthead h3{font-size:18px}.podium{gap:6px}.pd .pn{font-size:12.5px}.pd .pp{font-size:22px}.p1 .pp{font-size:27px}.pd .av{width:50px;height:50px;font-size:17px}.p1 .av{width:66px;height:66px;font-size:22px}.mbadge{width:22px;height:22px;font-size:11px}.p1 .blk{height:128px}.p2 .blk{height:96px}.p3 .blk{height:70px}.blk .bn i{font-size:34px}.blk .bn small{font-size:9px;letter-spacing:.08em}.pchip{font-size:10.5px;padding:2px 6px}.crownp{font-size:24px}}
 </style>
 <section class="band app tabpane" data-pane="ranking"><div class="wrap">
   <h2 id="btitle">Kedudukan minggu ini</h2>
   <p class="mute small">Ranking ikut peratus sasaran yang dicapai, jadi adil untuk semua sasaran.</p>
   <div class="stats" id="stats"></div>
-  <div class="podium" id="podium"></div>
-  <div class="sharebar" id="sharebar"><button class="btn" id="cardBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Muat turun kad Juara Minggu Ini</button><span class="small mute" id="cmsg">Gambar PNG sedia untuk dikongsi dalam group WhatsApp.</span></div>
+  <div class="stage" id="stage"></div>
+  <div class="near" id="near"></div>
+  <div class="awards" id="awards"></div>
+  <div class="sharebar" id="sharebar"><div class="seg" role="group" aria-label="Gaya kad"><button type="button" id="cardL" aria-pressed="true">Cerah</button><button type="button" id="cardD" aria-pressed="false">Gelap</button></div><button class="btn" id="cardBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Muat turun kad Juara Minggu Ini</button><span class="small mute" id="cmsg">Gambar PNG sedia untuk dikongsi dalam group WhatsApp.</span></div>
   <div class="board" id="board"></div>
   <div class="waiting" id="waiting"></div>
 </div></section>
@@ -701,6 +745,39 @@ function renderLane(){
   $('#ln').textContent=nm(sel);
 }
 
+let stageSig='';
+function prevPc(id){const q=ent(id,addW(wk,-1));return q?pct(total(q),Number(people[id].target)||0):null}
+function renderStage(r,sent){
+  const top=sent.slice(0,3);
+  const sig=wk+'|'+top.map(x=>x.id+':'+x.pc+':'+x.s+':'+photoOf(x.id)).join(',')+'|'+sent.length;
+  const LBL=['JUARA','NAIB JUARA','KETIGA'];
+  if(sig!==stageSig){stageSig=sig;
+    const sp=[[8,30],[18,62],[30,18],[70,24],[84,58],[92,22],[50,10],[62,44]].map(([x,y],i)=>`<i class="spark" style="left:${x}%;top:${y}%;animation-delay:${i*.37}s"></i>`).join('');
+    $('#stage').innerHTML=`${sp}<div class="sthead"><div><b>PODIUM MINGGUAN</b><h3>${esc(wLabel(wk))}</h3></div><span>${sent.length}/${r.length} sudah hantar · ranking ikut % sasaran</span></div>
+    <div class="podium">${[1,0,2].map(i=>{const x=top[i];const c='p'+(i+1);
+      const blk=`<div class="blk"><div class="bn"><i>${i+1}</i><small>${LBL[i]}</small></div></div>`;
+      if(!x)return`<div class="pd ${c} vacant"><div class="who"><div class="avw"><div class="av"></div></div><div class="pn">Menunggu…</div><div class="pp">–</div><div class="ps">&nbsp;</div><div class="pchips"></div></div>${blk}</div>`;
+      const st=streakOf(x.id,wk),pv=prevPc(x.id),d=pv===null?null:x.pc-pv;
+      const chips=(st>=2?`<span class="pchip">🔥 ${st} mgg</span>`:'')+(d!==null&&d!==0?`<span class="pchip ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d)}%</span>`:'')+(x.s>=x.t?'':'');
+      return`<div class="pd ${c}"><div class="who">${i===0?'<div class="crownp">👑</div>':''}<div class="avw">${avHtml(x.id)}<span class="mbadge">${i+1}</span></div><div class="pn" title="${esc(nm(x.id))}">${esc(shortNm(x.id))}</div><div class="pp">${x.pc}%</div><div class="ps">${fmt(x.s)} / ${fmt(x.t)}</div><div class="pchips">${chips}</div></div>${blk}</div>`}).join('')}</div>`;
+    hydrate($('#stage'));
+  }
+  // almost on podium
+  const third=top[2];
+  $('#near').innerHTML=third&&sent.length>3?'<div class="nrh" style="grid-column:1/-1">HAMPIR KE PODIUM</div>'+sent.slice(3,5).map((x,j)=>{const need=Math.max(0,third.pc-x.pc+1);const steps=Math.max(0,Math.ceil(((third.pc+1)/100*x.t-x.s)/50)*50);
+    return`<div class="nr"><span class="rk2">${j+4}</span>${avHtml(x.id)}<div style="min-width:0"><b>${esc(nm(x.id))}</b><span>${x.pc}% · ${fmt(x.s)} langkah</span></div><div class="gap">+${need}%<small>~${fmt(steps)} langkah lagi</small></div></div>`}).join(''):'';
+  // mini awards
+  const imp=sent.map(x=>({x,pv:prevPc(x.id)})).filter(o=>o.pv!==null).map(o=>({x:o.x,d:o.x.pc-o.pv})).sort((a,b)=>b.d-a.d)[0];
+  const most=[...sent].sort((a,b)=>b.s-a.s)[0];
+  let bestDay=null;sent.forEach(x=>{const ds=Array.isArray(x.e.days)?x.e.days:[];ds.forEach((v,i)=>{v=Number(v)||0;if(!bestDay||v>bestDay.v)bestDay={x,v,i}})});
+  const card=(ic,k,x,val,ac)=>`<div class="aw" style="--ac:${ac}"><span class="ai">${ic}</span><div style="min-width:0"><div class="k">${k}</div><b>${esc(shortNm(x.id))}</b><div class="v">${val}</div></div>${avHtml(x.id)}</div>`;
+  $('#awards').innerHTML=sent.length?[
+    imp&&imp.d>0?card('🚀','Paling meningkat',imp.x,'+'+imp.d+'% berbanding minggu lepas','#2fa866'):'',
+    most?card('👟','Langkah terbanyak',most,fmt(most.s)+' langkah seminggu','#f6c21a'):'',
+    bestDay&&bestDay.v?card('⚡','Hari terbaik',bestDay.x,fmt(bestDay.v)+' langkah · '+DN[bestDay.i]+' '+dm(addD(wk,bestDay.i)),'#2b6cb0'):''
+  ].join(''):'';
+  hydrate($('#near'));hydrate($('#awards'));
+}
 function renderBoard(){
   const r=rows(wk),b=$('#board');
   const sent=r.filter(x=>x.e),hit=r.filter(x=>x.e&&x.s>=x.t),tot=sent.reduce((a,x)=>a+x.s,0);
@@ -708,9 +785,7 @@ function renderBoard(){
   $('#stats').innerHTML=[['Staf',r.length],['Sudah hantar',sent.length],['Capai sasaran',hit.length],['Jumlah langkah',fmt(tot)]]
     .map(([l,v])=>`<div class="stat"><div class="small mute">${l}</div><div class="num">${v}</div></div>`).join('');
   const top=sent.slice(0,3);
-  $('#podium').innerHTML=[1,0,2].map(i=>{const x=top[i];const c='p'+(i+1);
-    if(!x)return`<div class="pd ${c} empty"><div class="av" style="background:var(--line)"></div><div class="pn">&nbsp;</div><div class="pp">–</div><div class="ps">&nbsp;</div><div class="step">${i+1}</div></div>`;
-    return`<div class="pd ${c}">${i===0?'<div class="crownp">👑</div>':''}${avHtml(x.id)}<div class="pn">${esc(nm(x.id))}</div><div class="pp">${x.pc}%</div><div class="ps">${fmt(x.s)} / ${fmt(x.t)}</div><div class="step">${i+1}</div></div>`}).join('');
+  renderStage(r,sent);
   if(!r.length){b.innerHTML='<div class="empty">Belum ada staf.</div>';$('#waiting').innerHTML='';return}
   const wait=r.filter(x=>!x.e);
   $('#waiting').innerHTML=wait.length?`<h3>${wk<addW(CUR,-1)?'Tak hantar':'Belum hantar'} (${wait.length})</h3><div class="wgrid">${wait.sort((a,c)=>byName(a.id,c.id)).map(x=>`<div class="wchip">${avHtml(x.id)}<div><b>${esc(nm(x.id))}</b><span>sasaran ${fmt(x.t)}</span></div></div>`).join('')}</div>`:'';
@@ -771,35 +846,105 @@ function wrapLines(ctx,text,maxW,maxL){const w=text.split(/\s+/);const out=[];le
 async function makeCard(){
   const r=rows(wk),sent=r.filter(x=>x.e),top=sent.slice(0,3);
   if(!top.length)return setMsg('#cmsg','Belum ada yang hantar untuk minggu ini.',1);
-  try{await document.fonts.ready}catch(e){}
-  const pics={};for(const t of top){const v=photoOf(t.id)&&await imgGet(photoOf(t.id));if(v){const im=new Image();im.src=v;try{await im.decode();pics[t.id]=im}catch(e){}}}
-  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F=(w,s)=>`${w} ${s}px "Noto Sans",Arial,sans-serif`;
-  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1d7a47');g.addColorStop(1,'#0e4d2c');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle='#f6c21a';x.fillRect(0,0,W,16);
-  x.lineCap='round';[[22,'#f6c21a'],[14,'rgba(255,255,255,.16)'],[9,'rgba(255,255,255,.09)']].forEach(([lw,col],i)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(-40,330+i*50);x.bezierCurveTo(120,250+i*40,200,120,260+i*40,-30);x.stroke()});
-  x.textAlign='center';x.fillStyle='#f6c21a';x.font=F(800,30);x.fillText('UTARA INFRA STEP CHALLENGE',W/2,110);
-  x.fillStyle='#fff';x.font=F(800,78);x.fillText('Juara Minggu Ini',W/2,205);
-  x.font=F(500,34);x.fillStyle='rgba(255,255,255,.85)';x.fillText(wLabel(wk),W/2,258);
-  const col=[{i:1,cx:W/2-330,h:240,fill:['#cfd7dc','#94a1a9']},{i:0,cx:W/2,h:320,fill:['#f6c21a','#d39e00']},{i:2,cx:W/2+330,h:180,fill:['#e0a46d','#a8693a']}];
-  const base=1000,bw=300;
-  col.forEach(({i,cx,h,fill})=>{const t=top[i];const top0=base-h;
-    const gg=x.createLinearGradient(0,top0,0,base);gg.addColorStop(0,fill[0]);gg.addColorStop(1,fill[1]);x.fillStyle=gg;
-    x.beginPath();x.roundRect?x.roundRect(cx-bw/2,top0,bw,h,[22,22,0,0]):x.rect(cx-bw/2,top0,bw,h);x.fill();
-    x.fillStyle=i===0?'#141b33':'#fff';x.font=F(800,110);x.fillText(String(i+1),cx,top0+h/2+40);
+  setMsg('#cmsg','Menyediakan kad…');
+  try{await document.fonts.load('300 40px "Noto Sans"');await document.fonts.load('800 40px "Noto Sans"');await document.fonts.load('200 40px "Noto Sans"');await document.fonts.ready}catch(e){}
+  const dark=cardTheme==='dark';
+  const C=dark?{bg:'#0f1830',ink:'#f3f1ea',mute:'rgba(243,241,234,.62)',line:'rgba(255,255,255,.12)',b0:'#1f2a4a',b1:'#141d36',tf:'#33416b',accent:'#f3dc8a',card:'rgba(255,255,255,.05)',good:'#9fd8b4'}
+                :{bg:'#fbf8f1',ink:'#141b33',mute:'#6b7570',line:'#e7e0cf',b0:'#24305a',b1:'#141b33',tf:'#3a4a80',accent:'#17673b',card:'#ffffff',good:'#17673b'};
+  const GOLD='#c9a227';
+  const MET=[['#f3dc8a','#c9a227','#8f6f12'],['#eef1f3','#aeb8bf','#7d8990'],['#f0c39b','#b9783f','#7f4b22']];
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px "Noto Sans",Arial,sans-serif`;
+  const LS=v=>{try{x.letterSpacing=v+'px'}catch(e){}};
+  const txt=(t,X,Y,font,fill,align='left',ls=0)=>{x.font=font;x.fillStyle=fill;x.textAlign=align;LS(ls);x.fillText(t,X,Y);LS(0)};
+  const fit=(t,font,maxW)=>{x.font=font;if(x.measureText(t).width<=maxW)return t;while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'};
+  const loadImg=async src=>{if(!src)return null;const im=new Image();im.src=src;try{await im.decode();return im}catch(e){return null}};
+  const abbr=n=>n.replace(/^(Muhammad|Muhamad|Mohammad|Mohamad|Mohd|Nur|Siti|Wan)\s+/i,m=>m[0].toUpperCase()+'. ');
+  const pics={};for(const t of sent.slice(0,7)){const v=photoOf(t.id)&&await imgGet(photoOf(t.id));pics[t.id]=await loadImg(v)}
+  const icon=await loadImg((document.querySelector('link[rel=apple-touch-icon]')||{}).href);
+  const avatar=(id,cx,cy,R,ring)=>{
+    if(ring){const g=x.createConicGradient?x.createConicGradient(3.6,cx,cy):null;if(g){g.addColorStop(0,ring[0]);g.addColorStop(.25,ring[1]);g.addColorStop(.5,ring[0]);g.addColorStop(.75,ring[1]);g.addColorStop(1,ring[0]);x.fillStyle=g}else x.fillStyle=ring[1];
+      x.beginPath();x.arc(cx,cy,R+10,0,7);x.fill();x.fillStyle=C.bg;x.beginPath();x.arc(cx,cy,R+5,0,7);x.fill()}
+    x.save();x.shadowColor=dark?'rgba(0,0,0,.45)':'rgba(0,0,0,.18)';x.shadowBlur=ring?28:0;x.shadowOffsetY=ring?12:0;
+    x.fillStyle=col_(id);x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.restore();
+    const im=pics[id];if(im){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(im,cx-R,cy-R,R*2,R*2);x.restore()}
+    else txt(ini(id),cx,cy+R*.34,F(800,R*.72),'#fff','center');
+  };
+  // background
+  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+  let g=x.createRadialGradient(540,470,0,540,470,480);g.addColorStop(0,dark?'rgba(201,162,39,.22)':'rgba(201,162,39,.17)');g.addColorStop(1,'rgba(201,162,39,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.strokeStyle=dark?'rgba(255,255,255,.025)':'rgba(20,27,51,.025)';x.lineWidth=1;for(let i=-H;i<W;i+=23){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke()}x.restore();
+  // frame
+  x.save();x.strokeStyle=GOLD;x.globalAlpha=.55;x.lineWidth=1.5;x.strokeRect(26,26,W-52,H-52);x.globalAlpha=.4;x.lineWidth=1;x.strokeRect(35,35,W-70,H-70);x.restore();
+  // top bar
+  if(icon){x.save();x.beginPath();x.roundRect?x.roundRect(72,68,44,44,10):x.rect(72,68,44,44);x.clip();x.drawImage(icon,72,68,44,44);x.restore()}
+  txt('UTARA INFRA',icon?130:72,98,F(800,21),C.ink,'left',2);
+  txt('STEP CHALLENGE 2026/2027',W-72,98,F(600,18),C.mute,'right',1.5);
+  // laurel
+  x.save();x.translate(540,168);x.strokeStyle=GOLD;x.fillStyle=GOLD;x.lineWidth=2.6;x.lineCap='round';
+  for(const sd of [-1,1]){x.beginPath();x.moveTo(0,0);x.bezierCurveTo(sd*38,-2,sd*60,-22,sd*66,-50);x.stroke();
+    [[18,-3,.2],[33,-8,.5],[46,-17,.8],[56,-28,1.1],[63,-41,1.35]].forEach(([lx,ly,a])=>{x.save();x.translate(sd*lx,ly);x.rotate(sd*-a);x.beginPath();x.ellipse(0,-6,4.2,9,0,0,7);x.fill();x.restore()})}
+  x.restore();
+  txt('PODIUM MINGGUAN',540,204,F(800,17),GOLD,'center',6);
+  // title
+  x.font=F(300,70);const w1=x.measureText('Juara ').width;x.font=F(800,70);const w2=x.measureText('Minggu Ini').width;const tx=540-(w1+w2)/2;
+  txt('Juara ',tx,276,F(300,70),C.ink);txt('Minggu Ini',tx+w1,276,F(800,70),C.accent==='#17673b'?'#17673b':C.accent);
+  const wkT=wLabel(wk).toUpperCase();x.font=F(600,20);LS(1.5);const ww=x.measureText(wkT).width;LS(0);
+  txt(wkT,540,318,F(600,20),C.mute,'center',1.5);x.fillStyle=GOLD;x.fillRect(540-ww/2-50,311,34,1.5);x.fillRect(540+ww/2+16,311,34,1.5);
+  // podium geometry
+  const L=96,R2=984,tw=R2-L,u=tw/3.14,colW=[u,u*1.14,u],colX=[L,L+u,L+u*2.14];
+  const order=[1,0,2],HB=[220,165,122],base=898,LBL=['JUARA','NAIB JUARA','KETIGA'];
+  // shadow + base
+  g=x.createRadialGradient(540,base+30,0,540,base+30,420);g.addColorStop(0,dark?'rgba(0,0,0,.5)':'rgba(0,0,0,.16)');g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.scale(1,.08);x.fillStyle=g;x.fillRect(0,(base+20)/.08-420,W,840);x.restore();
+  order.forEach((i,k)=>{const t=top[i];const X=colX[k],CW=colW[k],hb=HB[i],Y=base-hb,m=MET[i];
+    // block
+    let bg2=x.createLinearGradient(0,Y,0,base);bg2.addColorStop(0,C.b0);bg2.addColorStop(1,C.b1);x.fillStyle=bg2;x.fillRect(X,Y,CW+(k<2?1:0),hb);
+    x.fillStyle='rgba(255,255,255,.035)';x.fillRect(X,Y,14,hb);x.fillStyle='rgba(0,0,0,.14)';x.fillRect(X+CW-14,Y,14,hb);
+    bg2=x.createLinearGradient(0,Y-16,0,Y);bg2.addColorStop(0,C.tf);bg2.addColorStop(1,C.b0);x.fillStyle=bg2;
+    x.beginPath();x.moveTo(X+CW*.06,Y-16);x.lineTo(X+CW*.94,Y-16);x.lineTo(X+CW,Y);x.lineTo(X,Y);x.closePath();x.fill();
+    const cg=x.createLinearGradient(X,0,X+CW,0);cg.addColorStop(0,m[2]);cg.addColorStop(.35,m[0]);cg.addColorStop(.6,m[1]);cg.addColorStop(.8,m[0]);cg.addColorStop(1,m[2]);x.fillStyle=cg;x.fillRect(X,Y,CW,9);
+    const cx=X+CW/2,numY=Math.min(Y+hb/2+34,base-40);txt(String(i+1),cx,numY,F(200,i===2?84:96),'#fff','center');txt(LBL[i],cx,numY+26,F(800,13),'rgba(255,255,255,.7)','center',3.4);
     if(!t)return;
-    const R=i===0?72:60;x.font=F(700,30);const ls=wrapLines(x,nm(t.id),bw+20,2);const ay=top0-(R+48+ls.length*36+28+62+26);
-    x.fillStyle='#f6c21a';x.beginPath();x.arc(cx,ay,R+8,0,7);x.fill();x.fillStyle=col_(t.id);x.beginPath();x.arc(cx,ay,R,0,7);x.fill();const pic=pics[t.id];if(pic){x.save();x.beginPath();x.arc(cx,ay,R,0,7);x.clip();x.drawImage(pic,cx-R,ay-R,R*2,R*2);x.restore()}
-    if(!pic){x.fillStyle='#fff';x.font=F(800,i===0?52:44);x.fillText(ini(t.id),cx,ay+(i===0?18:15))}if(i===0){x.font='64px serif';x.fillText('👑',cx,ay-R-14)}
-    x.font=F(700,30);x.fillStyle='#fff';ls.forEach((l,j)=>x.fillText(l,cx,ay+R+48+j*36));
-    const yy=ay+R+48+ls.length*36;x.fillStyle='#f6c21a';x.font=F(800,54);x.fillText(t.pc+'%',cx,yy+28);
-    x.fillStyle='rgba(255,255,255,.8)';x.font=F(500,24);x.fillText(fmt(t.s)+' / '+fmt(t.t),cx,yy+62);
+    // who
+    let y=Y-26;
+    txt(fmt(t.s)+' / '+fmt(t.t)+' langkah',cx,y,F(400,16),C.mute,'center');y-=24;
+    const ps=i===0?68:56;x.font=F(800,ps);LS(-1.5);const pw=x.measureText(String(t.pc)).width;LS(0);x.font=F(700,ps*.4);const sw=x.measureText('%').width;
+    const px=cx-(pw+sw+2)/2;txt(String(t.pc),px,y,F(800,ps),i===0?C.accent:C.ink,'left',-1.5);txt('%',px+pw+2,y,F(700,ps*.4),i===0?C.accent:C.ink);y-=ps+4;
+    txt(fit(abbr(shortNm(t.id)),F(700,24),CW-10),cx,y,F(700,24),C.ink,'center');y-=40;
+    const AR=(i===0?146:114)/2;const acy=y-AR;avatar(t.id,cx,acy,AR,m);
+    // medal badge
+    const bx=cx+AR*.72,by=acy+AR*.72;const mg=x.createLinearGradient(bx-22,by-22,bx+22,by+22);mg.addColorStop(0,m[0]);mg.addColorStop(.55,m[1]);mg.addColorStop(1,m[2]);
+    x.fillStyle=C.bg;x.beginPath();x.arc(bx,by,25,0,7);x.fill();x.fillStyle=mg;x.beginPath();x.arc(bx,by,22,0,7);x.fill();txt(String(i+1),bx,by+7,F(900,20),'#141b33','center');
   });
-  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,base,W,H-base);
+  g=x.createLinearGradient(70,0,W-70,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.08,C.b1);g.addColorStop(.92,C.b1);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(70,base,W-140,12);
+  // lower: next ranks
+  const LX=72,LW=560,KX=LX+LW+36,KW=W-72-KX;
+  txt('KEDUDUKAN SETERUSNYA',LX,986,F(800,14),GOLD,'left',2.8);
+  const nxt=sent.slice(3,7);
+  if(!nxt.length)txt('Belum ada kedudukan lain minggu ini.',LX,1040,F(400,18),C.mute);
+  nxt.forEach((t,j)=>{const y=1004+j*56;x.fillStyle=C.line;x.fillRect(LX,y,LW,1);const my=y+28;
+    txt(String(j+4).padStart(2,'0'),LX,my+6,F(700,18),C.mute);avatar(t.id,LX+66,my,19,null);
+    txt(fit(nm(t.id),F(600,18),LW-260),LX+96,my+6,F(600,18),C.ink);
+    const bx=LX+LW-160;x.fillStyle=C.line;x.fillRect(bx,my-2,90,5);x.fillStyle=GOLD;x.fillRect(bx,my-2,90*Math.min(t.pc,120)/120,5);
+    txt(t.pc+'%',LX+LW,my+6,F(700,18),C.ink,'right')});
+  // KPIs
+  txt('RINGKASAN MINGGU',KX,986,F(800,14),GOLD,'left',2.8);
   const hit=sent.filter(q=>q.s>=q.t).length,tot=sent.reduce((a,q)=>a+q.s,0);
-  [[String(sent.length)+'/'+r.length,'sudah hantar'],[String(hit),'capai sasaran'],[fmt(tot),'jumlah langkah']].forEach(([v,l],i)=>{const cx=W/2+(i-1)*330;x.fillStyle='#fff';x.font=F(800,58);x.fillText(v,cx,base+110);x.fillStyle='rgba(255,255,255,.75)';x.font=F(500,26);x.fillText(l,cx,base+150)});
-  x.fillStyle='rgba(255,255,255,.7)';x.font=F(500,24);x.fillText('Ranking ikut % sasaran individu · Tahniah semua! 👏',W/2,H-60);
-  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Juara minggu '+wk+'.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);setMsg('#cmsg','Kad dimuat turun. Kongsi dalam group WhatsApp!')},'image/png');
+  const imp=sent.map(q=>({q,pv:prevPc(q.id)})).filter(o=>o.pv!==null).map(o=>({q:o.q,d:o.q.pc-o.pv})).sort((a,b)=>b.d-a.d)[0];
+  const K=[['Penyertaan',sent.length+'/'+r.length,null],['Capai sasaran',String(hit),null],['Jumlah langkah',fmt(tot),null],['Paling meningkat',imp&&imp.d>0?abbr(shortNm(imp.q.id)):'–',imp&&imp.d>0?'▲'+imp.d+'%':'']];
+  const tw2=(KW-10)/2;
+  K.forEach(([l,v,v2],j)=>{const X=KX+(j%2)*(tw2+10),Y=1004+Math.floor(j/2)*104,th=94;
+    x.fillStyle=C.card;x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(X,Y,tw2,th,10):x.rect(X,Y,tw2,th);x.fill();x.stroke();
+    x.fillStyle=GOLD;x.fillRect(X+1,Y,tw2-2,3);
+    txt(l,X+14,Y+28,F(400,13),C.mute);
+    if(v2){txt(fit(v,F(800,19),tw2-24),X+14,Y+56,F(800,19),C.good);txt(v2,X+14,Y+80,F(800,17),C.good)}
+    else txt(fit(v,F(800,26),tw2-24),X+14,Y+66,F(800,26),C.ink)});
+  // footer
+  txt('Ranking ikut % sasaran individu',72,1294,F(400,15),C.mute,'left',.8);
+  txt('Utara Infra Sdn. Bhd. · Finance & HR',W-72,1294,F(400,15),C.mute,'right',.8);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Juara minggu '+wk+(dark?' (gelap)':'')+'.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);setMsg('#cmsg','Kad dimuat turun. Kongsi dalam group WhatsApp!')},'image/png');
 }
+let cardTheme='light';
 const col_=id=>col(id);
 
 /* ---------- monthly HR report ---------- */
@@ -976,6 +1121,8 @@ $('#apwF').onsubmit=async ev=>{ev.preventDefault();const v=$('#apw').value;if(v.
 $('#jM').onclick=()=>{jMode='m';renderJuara()};$('#jA').onclick=()=>{jMode='a';renderJuara()};
 $('#jMonth').onchange=ev=>{jM=ev.target.value;renderJuara()};
 $('#cardBtn').onclick=()=>makeCard();
+$('#cardL').onclick=()=>{cardTheme='light';$('#cardL').setAttribute('aria-pressed','true');$('#cardD').setAttribute('aria-pressed','false')};
+$('#cardD').onclick=()=>{cardTheme='dark';$('#cardD').setAttribute('aria-pressed','true');$('#cardL').setAttribute('aria-pressed','false')};
 $('#rBtn').onclick=()=>openReport($('#rMonth').value||wk.slice(0,7));
 $('#demoOn').onclick=()=>{try{localStorage.setItem('utarainfra-demo','1')}catch(e){}location.reload()};
 $('#demoOff').onclick=()=>{try{localStorage.removeItem('utarainfra-demo')}catch(e){}location.reload()};
